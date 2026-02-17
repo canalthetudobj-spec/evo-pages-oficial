@@ -6,9 +6,13 @@
     <title>EVO - Design & Performance</title>
     <meta name="description" content="Sua página de vendas com design de alto padrão e carregamento instantâneo." />
     
-    <!-- Fonts - Display Swap for Performance -->
+    <!-- Performance Optimizations -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="dns-prefetch" href="https://drive.google.com">
+    <link rel="dns-prefetch" href="https://cdn.tailwindcss.com">
+    
+    <!-- Fonts - Display Swap for Performance -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
     
     <!-- Tailwind CSS -->
@@ -46,6 +50,9 @@
             background-color: #050505;
             color: #ffffff;
             overflow-x: hidden;
+            /* Improve text rendering */
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
         }
 
         /* Advanced Metallic Gradient */
@@ -94,11 +101,7 @@
             transform: translateY(0);
         }
         
-        /* Spotlight Effect CSS */
-        .spotlight-card {
-            position: relative;
-            overflow: hidden;
-        }
+        /* Spotlight Effect CSS - Highly Optimized with CSS Variables */
         .spotlight-card::before {
             content: '';
             position: absolute;
@@ -111,10 +114,6 @@
         }
         .spotlight-card:hover::before {
             opacity: 1;
-        }
-        .spotlight-card > * {
-            position: relative;
-            z-index: 2;
         }
     </style>
 <script type="importmap">

@@ -13,12 +13,11 @@ export const SpotlightCard: React.FC<SpotlightCardProps> = ({
   ...props 
 }) => {
   const divRef = useRef<HTMLDivElement>(null);
-  const [position, setPosition] = useState({ x: 0, y: 0 });
-  const [opacity, setOpacity] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
     // Check if device supports hover (desktop) vs touch (mobile)
+    // This prevents listeners from attaching on mobile devices, saving battery and cpu
     if (window.matchMedia("(hover: none)").matches) {
       setIsMobile(true);
     }
@@ -28,36 +27,23 @@ export const SpotlightCard: React.FC<SpotlightCardProps> = ({
     if (isMobile || !divRef.current) return;
 
     const rect = divRef.current.getBoundingClientRect();
-    setPosition({ x: e.clientX - rect.left, y: e.clientY - rect.top });
-  };
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
 
-  const handleMouseEnter = () => {
-    if (isMobile) return;
-    setOpacity(1);
-  };
-
-  const handleMouseLeave = () => {
-    if (isMobile) return;
-    setOpacity(0);
+    // Direct DOM manipulation avoids React Re-renders -> High Performance
+    divRef.current.style.setProperty('--mouse-x', `${x}px`);
+    divRef.current.style.setProperty('--mouse-y', `${y}px`);
+    divRef.current.style.setProperty('--spotlight-color', spotlightColor);
   };
 
   return (
     <div
       ref={divRef}
       onMouseMove={handleMouseMove}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-      className={`relative overflow-hidden rounded-sm border border-white/10 bg-zinc-900/40 backdrop-blur-sm ${className}`}
+      className={`spotlight-card relative overflow-hidden rounded-sm border border-white/10 bg-zinc-900/40 backdrop-blur-sm ${className}`}
       {...props}
     >
-      <div
-        className="pointer-events-none absolute -inset-px opacity-0 transition duration-300"
-        style={{
-          opacity,
-          background: `radial-gradient(600px circle at ${position.x}px ${position.y}px, ${spotlightColor}, transparent 40%)`,
-        }}
-      />
-      <div className="relative h-full">{children}</div>
+      <div className="relative h-full z-10">{children}</div>
     </div>
   );
 };

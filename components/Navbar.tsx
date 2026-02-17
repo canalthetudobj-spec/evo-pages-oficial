@@ -19,6 +19,8 @@ export const Navbar: React.FC = () => {
           <img 
             src="https://drive.google.com/thumbnail?id=1piCYodJ9V8oQlwI_twTi8JS6sbzCEswC&sz=w400" 
             alt="EVO" 
+            width="20"
+            height="20"
             className="h-4 md:h-5 w-auto object-contain hover:opacity-80 transition-opacity"
           />
         </div>

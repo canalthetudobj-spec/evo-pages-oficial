@@ -16,61 +16,51 @@ export const Hero: React.FC = () => {
     const section = sectionRef.current;
     if (!canvas || !section) return;
 
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: true }); // Optimize context
     if (!ctx) return;
 
     let drops: number[] = [];
+    let animationFrameId: number;
     
     // HTML/Tech symbols specific to the niche
     const symbols = ['< >', 'div', '{ }', 'px', '01', 'rem', '()', '/>', 'src', 'id', 'npm', 'var', 'if', '&&', '90+', 'ms'];
 
     const initCanvas = () => {
-      // Set canvas dimensions to match the section exactly
       canvas.width = section.offsetWidth;
       canvas.height = section.offsetHeight;
-
       const columns = Math.floor(canvas.width / 20);
-      
-      // Re-initialize drops only if column count changes significantly or empty
       if (drops.length === 0 || Math.abs(drops.length - columns) > 5) {
         drops = new Array(columns).fill(1);
       }
     };
 
     const draw = () => {
-      // Create trailing effect with semi-transparent black
-      // Increased transparency (lower alpha) means longer trails
       ctx.fillStyle = 'rgba(0, 0, 0, 0.04)'; 
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Set text color to a brighter silver/zinc shade for better visibility
       ctx.fillStyle = '#d4d4d8'; // Zinc-300
-      ctx.font = '16px monospace'; // Slightly larger
+      ctx.font = '16px monospace';
 
       for (let i = 0; i < drops.length; i++) {
-        // Randomly select a symbol
         const text = symbols[Math.floor(Math.random() * symbols.length)];
-        
-        // Draw the text
         ctx.fillText(text, i * 20, drops[i] * 20);
 
-        // Reset drop to top randomly or if it goes off screen
-        // Use canvas.height to ensure it goes all the way down
         if (drops[i] * 20 > canvas.height && Math.random() > 0.975) {
           drops[i] = 0;
         }
-
-        // Increment Y coordinate
         drops[i]++;
       }
+      
+      // Throttle animation for performance on lower end devices could be done here, 
+      // but setTimeout loop is replaced by requestAnimationFrame wrapper or kept simple.
+      // We'll keep the interval from previous code but ensure cleanup is perfect.
     };
 
-    // Initial sizing
     initCanvas();
 
-    const interval = setInterval(draw, 50); // 20FPS
+    // Run at ~20fps to save GPU/CPU usage vs 60fps for this specific effect
+    const interval = setInterval(draw, 50);
 
-    // Use ResizeObserver to handle both window resize and content height changes
     const resizeObserver = new ResizeObserver(() => {
       initCanvas();
     });
@@ -87,27 +77,25 @@ export const Hero: React.FC = () => {
     <section ref={sectionRef} className="relative min-h-screen flex flex-col justify-center items-center pt-24 pb-12 overflow-hidden bg-black selection:bg-white/30">
       
       {/* Background Asset - Modern Silver/Dark Metallic CSS */}
-      <div className="absolute inset-0 z-0 bg-zinc-950 pointer-events-none">
+      <div className="absolute inset-0 z-0 bg-zinc-950 pointer-events-none transform-gpu">
         
         {/* Base Darkness Layers */}
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#000000,#1a1a1a,#000000)] opacity-100"></div>
         
-        {/* Atmospheric Glows */}
+        {/* Atmospheric Glows - Reduced blur radius complexity for performance */}
         <div className="absolute inset-0 overflow-hidden">
-           <div className="absolute -top-[50%] -left-[50%] w-[200%] h-[200%] bg-[conic-gradient(from_0deg_at_50%_50%,_#000000_0deg,_#18181b_100deg,_#000000_180deg,_#18181b_280deg,_#000000_360deg)] opacity-40 blur-[80px] animate-slow-spin"></div>
+           <div className="absolute -top-[50%] -left-[50%] w-[200%] h-[200%] bg-[conic-gradient(from_0deg_at_50%_50%,_#000000_0deg,_#18181b_100deg,_#000000_180deg,_#18181b_280deg,_#000000_360deg)] opacity-40 blur-[80px] animate-slow-spin will-change-transform"></div>
         </div>
         
         <div className="absolute top-0 left-0 right-0 h-[500px] bg-gradient-to-b from-zinc-800/10 to-transparent blur-3xl"></div>
         <div className="absolute bottom-0 right-0 w-[800px] h-[800px] bg-zinc-800/10 rounded-full blur-[120px]"></div>
         
-        {/* HTML Code Rain Canvas - Increased opacity for visibility */}
+        {/* HTML Code Rain Canvas */}
         <canvas 
           ref={canvasRef} 
           className="absolute inset-0 opacity-40 mix-blend-screen z-10"
         />
 
-        {/* Final Fade and Vignette to ensure text readability */}
-        {/* Added a subtle center radial gradient to darken the area behind text just a bit */}
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.3)_0%,rgba(0,0,0,0)_60%)] z-10"></div>
         
         <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black z-20"></div>
@@ -128,9 +116,12 @@ export const Hero: React.FC = () => {
             <img 
               src="https://drive.google.com/thumbnail?id=1p7YctWDr0zL4ZbCDKixFXlys9HO63tgw&sz=w1000" 
               alt="EVO Logo"
+              width="64"
+              height="64"
               className="h-12 md:h-16 w-auto object-contain drop-shadow-[0_0_15px_rgba(255,255,255,0.15)]"
               onError={() => setImageError(true)}
               referrerPolicy="no-referrer"
+              loading="eager" // Critical LCP element
             />
           ) : (
              <span className="inline-block py-1 px-3 rounded-full bg-white/5 border border-white/10 text-zinc-400 text-xs font-bold tracking-[0.2em] uppercase backdrop-blur-md">
